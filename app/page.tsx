@@ -8,13 +8,13 @@ import { AttachmentUploader } from "./components/AttachmentUploader";
 import { ExportButton } from "./components/ExportButton";
 
 const DEFAULT_META: ReportMeta = {
-  title: "Report 180 SPM AEON BSD",
-  merchant: "180 SPM AEON BSD",
-  mid: "100130000006",
-  location: "Kabupaten Tangerang, Banten",
-  reportDate: "11 Agustus 2026",
-  engineer: "Ichsan",
-  ticketNumber: "2026-08110039",
+  title: "",
+  merchant: "",
+  mid: "",
+  location: "",
+  reportDate: "",
+  engineer: "",
+  ticketNumber: "",
 };
 
 export default function Home() {
@@ -23,7 +23,7 @@ export default function Home() {
   const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
   // Caption default dipegang di sini agar bisa dipakai PhotoUploader (kolom input)
   // DAN diteruskan ke PDF sebagai fallback untuk foto yang caption-nya kosong.
-  const [defaultCaption, setDefaultCaption] = useState("EDC BARU");
+  const [defaultCaption, setDefaultCaption] = useState("");
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

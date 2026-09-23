@@ -25,7 +25,7 @@ export function AttachmentUploader({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const [defaultLabel, setDefaultLabel] = useState("FSE Report");
+  const [defaultLabel, setDefaultLabel] = useState("");
   const [filtering, setFiltering] = useState<string | null>(null);
 
   async function processOne(file: File): Promise<AttachmentItem> {
