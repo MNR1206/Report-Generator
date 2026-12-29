@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import type { PhotoItem } from "@/lib/types";
 import { resizeMany } from "@/lib/imageResize";
+import { useFileDrop } from "@/lib/useFileDrop";
 import {
   DndContext,
   closestCenter,
@@ -134,7 +135,13 @@ export function PhotoUploader({
     onChange(arrayMove(photos, oldIndex, newIndex));
   }
 
-  async function handleFiles(files: FileList | null) {
+  const { isOver, dropProps } = useFileDrop(
+    (files) => handleFiles(files),
+    (f) => f.type.startsWith("image/"),
+    busy
+  );
+
+  async function handleFiles(files: FileList | File[] | null) {
     if (!files || files.length === 0) return;
     setBusy(true);
     const arr = Array.from(files);
@@ -165,7 +172,15 @@ export function PhotoUploader({
   }
 
   return (
-    <div className="nb-card p-5">
+    <div
+      className={"nb-card relative p-5 " + (isOver ? "ring-4 ring-nb-ink" : "")}
+      {...dropProps}
+    >
+      {isOver && (
+        <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center border-4 border-dashed border-nb-ink bg-nb-yellow/80 text-2xl font-black uppercase">
+          Lepaskan foto di sini
+        </div>
+      )}
       <h2 className="mb-4 text-xl font-black uppercase">
         <span className="bg-nb-pink px-2 nb-border shadow-nb-sm">2. Foto</span>
       </h2>
@@ -216,7 +231,7 @@ export function PhotoUploader({
 
       {photos.length === 0 ? (
         <div className="nb-border border-dashed bg-white/50 p-10 text-center font-bold text-gray-500">
-          Belum ada foto. Klik “Tambah Foto”.
+          Belum ada foto. Klik “Tambah Foto” atau seret foto ke sini.
         </div>
       ) : (
         <DndContext

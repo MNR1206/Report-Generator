@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { AttachmentItem } from "@/lib/types";
 import { resizeImage } from "@/lib/imageResize";
 import { fileToDataUrl, pdfFirstPageThumb } from "@/lib/pdfUtils";
+import { useFileDrop } from "@/lib/useFileDrop";
 import { applyScanFilter, type ScanMode } from "@/lib/scanFilter";
 
 let attIdCounter = 0;
@@ -65,7 +66,16 @@ export function AttachmentUploader({
     };
   }
 
-  async function handleFiles(files: FileList | null) {
+  const { isOver, dropProps } = useFileDrop(
+    (files) => handleFiles(files),
+    (f) =>
+      f.type.startsWith("image/") ||
+      f.type === "application/pdf" ||
+      f.name.toLowerCase().endsWith(".pdf"),
+    busy
+  );
+
+  async function handleFiles(files: FileList | File[] | null) {
     if (!files || files.length === 0) return;
     setBusy(true);
     try {
@@ -116,7 +126,15 @@ export function AttachmentUploader({
   }
 
   return (
-    <div className="nb-card p-5">
+    <div
+      className={"nb-card relative p-5 " + (isOver ? "ring-4 ring-nb-ink" : "")}
+      {...dropProps}
+    >
+      {isOver && (
+        <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center border-4 border-dashed border-nb-ink bg-nb-yellow/80 text-2xl font-black uppercase">
+          Lepaskan lampiran di sini
+        </div>
+      )}
       <h2 className="mb-2 text-xl font-black uppercase">
         <span className="bg-nb-yellow px-2 nb-border shadow-nb-sm">
           3. Lampiran
@@ -164,7 +182,7 @@ export function AttachmentUploader({
 
       {attachments.length === 0 ? (
         <div className="nb-border border-dashed bg-white/50 p-8 text-center font-bold text-gray-500">
-          Belum ada lampiran. Opsional — lewati jika tidak perlu.
+          Belum ada lampiran. Klik “Tambah Lampiran” atau seret file ke sini. Opsional — lewati jika tidak perlu.
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
